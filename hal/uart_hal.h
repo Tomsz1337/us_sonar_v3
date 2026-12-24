@@ -1,41 +1,37 @@
 #pragma once
 
 #include <cstdint>
-#include <cstddef>
-#include "hardware/uart.h"
-#include "hardware/gpio.h"
-#include "FreeRTOS.h"
-#include "semphr.h"
-#include "utils/LockGuard.h"
+#include <span>
 
-class UARTHal
+class UARThal
 {
 public:
-    struct Config
+    enum class Parity
     {
-        uart_inst_t *uart;
-        uint tx_pin;
-        uint rx_pin;
-        uint baudrate; 
-        uint data_bits = 8;
-        uint stop_bits = 1;
-        uart_parity_t parity = UART_PARITY_NONE;
+        None,
+        Even,
+        Odd
     };
 
-    UARTHal(const UARTHal&) = delete;
-    UARTHal& operator=(const UARTHal&) = delete;
+    struct Config
+    {
+        uint8_t controller;
+        uint32_t tx_pin;
+        uint32_t rx_pin;
+        uint32_t baudrate;
+        uint8_t data_bits = 8;
+        uint8_t stop_bits = 1;
+        Parity parity = Parity::None;
+    };
 
-    explicit UARTHal(const Config &config);
-    ~UARTHal();
+    explicit UARThal(const Config& config);
 
     bool init();
     bool is_readable();
     bool read_byte(uint8_t &byte);
-    int write(const uint8_t *data, size_t length);
+    int write(std::span<const uint8_t> data);
 
 private:
     Config m_config;
-    SemaphoreHandle_t m_tx_mutex;
-    SemaphoreHandle_t m_rx_mutex;
     bool m_initialized;
 };

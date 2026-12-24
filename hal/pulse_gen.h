@@ -2,9 +2,6 @@
 #include <cstddef>
 #include "hardware/pio.h"
 #include "pulse_gen.pio.h"
-#include "FreeRTOS.h"
-#include "semphr.h"
-#include "utils/LockGuard.h"
 
 class PulseGenHal
 {
@@ -17,19 +14,18 @@ public:
         uint32_t nPulses;
     };
 
-    PulseGenHal(const PulseGenHal&) = delete;
-    PulseGenHal& operator=(const PulseGenHal&) = delete;
-
-    explicit PulseGenHal(const Config &config);
+    PulseGenHal(PIO pio, uint32_t pin, uint32_t freqHz, uint32_t nPulses);
     ~PulseGenHal();
     
     bool init();
     bool start();
 
 private:
-    Config m_config;
+    PIO m_pio;
+    uint32_t m_pin;
+    uint32_t m_freqHz;
+    uint32_t m_nPulses;
     int m_sm;
     int m_offset;
-    SemaphoreHandle_t m_mutex;
     bool m_initialized;
 };

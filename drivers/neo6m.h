@@ -27,11 +27,11 @@ public:
     bool init(uint32_t timeout_ms = 10000);
     void process();
 
-    [[nodiscard]] double get_latitude() const {return m_data.latitude;}
-    [[nodiscard]] double get_longitude() const {return m_data.longitude;}
-    [[nodiscard]] float get_altitude() const {return m_data.altitude;}
-    [[nodiscard]] bool is_fixed() const {return m_data.is_fixed;}
-    [[nodiscard]] const Data& get_data() const {return m_data;}
+    double get_latitude() const {return m_data.latitude;}
+    double get_longitude() const {return m_data.longitude;}
+    float get_altitude() const {return m_data.altitude;}
+    bool is_fixed() const {return m_data.is_fixed;}
+    const Data& get_data() const {return m_data;}
 
 private:
 

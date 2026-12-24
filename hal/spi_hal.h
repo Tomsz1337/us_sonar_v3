@@ -1,43 +1,46 @@
 #pragma once
 
 #include <cstdint>
-#include <cstddef>
-#include "hardware/spi.h"
-#include "hardware/gpio.h"
-#include "FreeRTOS.h"
-#include "semphr.h"
-#include "utils/LockGuard.h"
+#include <span>
 
-class SPIHal
+class SPIhal
 {
-public:
-    struct Config
-    {
-        spi_inst_t *spi;   
-        uint miso_pin;
-        uint mosi_pin;
-        uint csn_pin;
-        uint sck_pin;         
-        spi_cpha_t cpha;               
-        spi_cpol_t cpol;               
-        spi_order_t order;               
-        uint32_t data_bits;         
-        uint32_t baudrate;         
-    };
+    public:
+        enum class SpiMode
+        {
+            Mode0,
+            Mode1,
+            Mode2,
+            Mode3
+        };
+        enum class SpiBitOrder
+        {
+            MsbFirst,
+            LsbFirst
+        };
+        struct Config
+        {
+            uint8_t controller;
+            uint32_t baudrate;
+            uint8_t data_bits;
+            SpiMode mode;
+            SpiBitOrder order;
 
-    SPIHal(const SPIHal&) = delete;
-    SPIHal& operator=(const SPIHal&) = delete;
+            uint32_t sck_pin;
+            uint32_t miso_pin;
+            uint32_t mosi_pin;
+            uint32_t csn_pin;
+        };
+        SPIhal(const Config &config);
 
-    explicit SPIHal(const Config &config);
-    ~SPIHal();
+        bool init();
+        int write(std::span<const uint8_t> txBuff);
+        int read(std::span<const uint8_t> txBuff, std::span<uint8_t> rxBuff);
+        int read(uint8_t repeated_tx_data, std::span<uint8_t> rxBuff);
 
-    bool init();
-    int write(const uint8_t *tx_data, size_t length);
-    int read(const uint8_t *tx_data, uint8_t *rx_data, size_t length);
-    int read(uint8_t repeated_tx_data, uint8_t *rx_data, size_t length);
+    private:
+    
+        Config m_config;
+        bool m_initialized;
 
-private:
-    Config m_config;
-    SemaphoreHandle_t m_mutex;
-    bool m_initialized;
 };

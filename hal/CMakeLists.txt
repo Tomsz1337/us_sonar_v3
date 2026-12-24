@@ -1,14 +1,14 @@
 add_library(hal
-    i2c_hal.cpp
-    spi_hal.cpp
-    uart_hal.cpp
-    onewire_hal.cpp
-    pulse_gen.cpp
-    adc_dma_hal.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/platform/i2c_hal.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/platform/spi_hal.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/platform/uart_hal.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/platform/onewire_hal.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/platform/pulse_gen.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/platform/adc_dma_hal.cpp
 )
 
-pico_generate_pio_header(hal ${CMAKE_CURRENT_LIST_DIR}/onewire.pio)
-pico_generate_pio_header(hal ${CMAKE_CURRENT_LIST_DIR}/pulse_gen.pio)
+pico_generate_pio_header(hal ${CMAKE_CURRENT_LIST_DIR}/platform/onewire.pio)
+pico_generate_pio_header(hal ${CMAKE_CURRENT_LIST_DIR}/platform/pulse_gen.pio)
 
 target_include_directories(hal PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/..
@@ -24,6 +24,4 @@ target_link_libraries(hal PUBLIC
     hardware_pio
     hardware_adc
     hardware_dma
-    utils
-    FreeRTOS-Kernel
 )
